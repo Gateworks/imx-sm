@@ -98,7 +98,7 @@ int _write(int file, char *buf, int len)
 
 void _exit(int status)
 {
-    (void) _write(STDOUT_FILENO, "exit", 4);
+//    (void) _write(STDOUT_FILENO, "exit", 4);
     SystemExit();
     while (1)
     {
