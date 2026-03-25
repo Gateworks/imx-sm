@@ -108,9 +108,11 @@ int main(int argc, const char * const argv[])
     /* Save start banner time */
     delta = DEV_SM_Usec64Get();
 
+#if MONITOR_MODE != 3
     /* Print banner */
     printf("\nHello from SM (Build %lu, Commit %08lx, %s %s)\n\n",
         SM_BUILD, SM_COMMIT, SM_DATE, SM_TIME);
+#endif
 
 #if MONITOR_MODE == 2
     printf("Press key to enter monitor mode.\n\n",
@@ -216,6 +218,8 @@ int main(int argc, const char * const argv[])
             MONITOR_Cmd("\n*** SM Debug Monitor ***\n");
         }
     }
+#elif MONITOR_MODE == 3
+    // drop through
 #elif !defined(RUN_TEST)
     /* Loop - services handled via interrupts */
     while (status == SM_ERR_SUCCESS)
@@ -225,7 +229,9 @@ int main(int argc, const char * const argv[])
 #endif
 #endif
 
+#if MONITOR_MODE != 3
     printf("\nGood-bye from SM\n\n");
+#endif
 
     return status;
 }
