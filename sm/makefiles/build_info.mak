@@ -62,6 +62,7 @@ ifeq (0,$(GIT_EXISTS))
 	$(AT)/bin/echo '#define SM_BRANCH Unknown' >> $@
 	$(AT)/bin/echo '#define SM_BUILD 0UL' >> $@
 	$(AT)/bin/echo '#define SM_COMMIT 0x0UL' >> $@
+	$(AT)/bin/echo '#define SM_COMMIT_FULL ""' >> $@
 else
 	$(AT)/bin/echo -n '#define SM_BRANCH ' >> $@
 ifeq ($(origin BRANCH),undefined)
@@ -79,6 +80,10 @@ endif
 	$(AT)-git rev-parse --short=8 HEAD >> $@
 	$(AT)-perl -pi -e 'chomp if eof' $@
 	$(AT)/bin/echo 'UL' >> $@
+	$(AT)/bin/echo -n '#define SM_COMMIT_FULL "' >> $@
+	$(AT)-git describe --always --dirty --abbrev=8 >> $@
+	$(AT)-perl -pi -e 'chomp if eof' $@
+	$(AT)/bin/echo '"' >> $@
 endif
 	$(AT)date +'#define SM_DATE "%b %d %C%y"' >> $@
 	$(AT)date +'#define SM_TIME "%T"' >> $@
