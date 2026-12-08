@@ -52,6 +52,7 @@
 #define BOARD_PF09_DEV_ADDR         0x08U
 #define BOARD_PF5301_DEV_ADDR       0x2AU
 #define BOARD_PF5302_DEV_ADDR       0x29U
+#define BOARD_MPQ7930_DEV_ADDR      0x03U
 
 /* Local types */
 
@@ -62,6 +63,7 @@
 PF09_Type g_pf09Dev;
 PF53_Type g_pf5301Dev;
 PF53_Type g_pf5302Dev;
+MPQ7930_Type g_mpq7930Dev;
 
 
 irq_prio_info_t g_brdIrqPrioInfo[BOARD_NUM_IRQ_PRIO_IDX] =
@@ -205,6 +207,55 @@ int32_t BRD_SM_SerialDevicesInit(void)
         if (!PF53_Init(&g_pf5302Dev))
         {
             status = SM_ERR_HARDWARE_ERROR;
+        }
+    }
+
+    if (status == SM_ERR_SUCCESS)
+    {
+        /* Fill in MPQ7930 PMIC handle */
+        g_mpq7930Dev.i2cBase = s_i2cBases[BOARD_I2C_INSTANCE];
+        g_mpq7930Dev.devAddr = BOARD_MPQ7930_DEV_ADDR;
+
+        /* Initialize MPQ7930 PMIC */
+        if (MPQ7930_Init(&g_mpq7930Dev))
+        {
+            bool fssEn = false;
+
+            /* Enable FCCM mode */
+            if (!MPQ7930_LightLoadSet(&g_mpq7930Dev, true))
+            {
+                status = SM_ERR_HARDWARE_ERROR;
+            }
+
+            /* Enable output discharge on SW1-SW6 */
+            for (uint8_t sw = MPQ7930_REG_SW1;
+                (status == SM_ERR_SUCCESS) && (sw <= MPQ7930_REG_SW6); sw++)
+            {
+                if (!MPQ7930_OutputDischargeSet(&g_mpq7930Dev, sw, true))
+                {
+                    status = SM_ERR_HARDWARE_ERROR;
+                }
+            }
+
+            /* Disable FSS if any rail < 0.8V (e.g. GW9200 SW1=0.7V) */
+            if (status == SM_ERR_SUCCESS)
+            {
+                if (!MPQ7930_FssAutoConfig(&g_mpq7930Dev, &fssEn))
+                {
+                    status = SM_ERR_HARDWARE_ERROR;
+                }
+            }
+
+            if (status == SM_ERR_SUCCESS)
+            {
+/*
+                printf("MPQ7930: FCCM=1 DIS=0x3F FSS=%u\n", fssEn ? 1U : 0U);
+*/
+            }
+        }
+        else
+        {
+            printf("MPQ7930: not detected\n");
         }
     }
 

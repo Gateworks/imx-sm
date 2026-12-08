@@ -510,6 +510,13 @@ int32_t BRD_SM_PmicInfoGet(uint32_t idx, uint8_t *devAddr, uint8_t **info,
                 status = SM_ERR_HARDWARE_ERROR;
             }
             break;
+        case 3U:
+            *devAddr = g_mpq7930Dev.devAddr;
+            if (!MPQ7930_PmicInfoGet(&g_mpq7930Dev, info, len))
+            {
+                status = SM_ERR_HARDWARE_ERROR;
+            }
+            break;
         default:
             status = SM_ERR_NOT_FOUND;
             break;
@@ -551,6 +558,14 @@ int32_t BRD_SM_PmicWrite(uint8_t devAddr, uint8_t regAddr, uint8_t val,
             status = SM_ERR_HARDWARE_ERROR;
         }
     }
+    /* Call MPQ7930 driver write data */
+    else if (devAddr == g_mpq7930Dev.devAddr)
+    {
+        if (!MPQ7930_PmicWrite(&g_mpq7930Dev, regAddr, val, mask))
+        {
+            status = SM_ERR_HARDWARE_ERROR;
+        }
+    }
     /* Invalid device address */
     else
     {
@@ -588,6 +603,14 @@ int32_t BRD_SM_PmicRead(uint8_t devAddr, uint8_t regAddr, uint8_t *val)
     else if (devAddr == g_pf5302Dev.devAddr)
     {
         if (!PF53_PmicRead(&g_pf5302Dev, regAddr, val))
+        {
+            status = SM_ERR_HARDWARE_ERROR;
+        }
+    }
+    /* Call MPQ7930 driver read data */
+    else if (devAddr == g_mpq7930Dev.devAddr)
+    {
+        if (!MPQ7930_PmicRead(&g_mpq7930Dev, regAddr, val))
         {
             status = SM_ERR_HARDWARE_ERROR;
         }

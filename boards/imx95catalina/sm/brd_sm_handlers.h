@@ -55,6 +55,7 @@
 #include "dev_sm.h"
 #include "fsl_pf09.h"
 #include "fsl_pf53.h"
+#include "fsl_mpq7930.h"
 
 /* Defines */
 
@@ -76,6 +77,9 @@ extern PF53_Type g_pf5301Dev;
 
 /*! Handle to access PF5302 */
 extern PF53_Type g_pf5302Dev;
+
+/*! Handle to access MPQ7930 */
+extern MPQ7930_Type g_mpq7930Dev;
 
 /*! Array of dynamic priority info for board IRQs */
 extern irq_prio_info_t g_brdIrqPrioInfo[BOARD_NUM_IRQ_PRIO_IDX];
